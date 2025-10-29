@@ -14,8 +14,6 @@
             <RowDefinition Height="60"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-
-        <!-- Шапка окна с логотипом и кнопкой Назад -->
         <Grid Grid.Row="0" Background="#FF2C3E50">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -23,17 +21,14 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <Image Grid.Column="0" Source="/Resources/logo.png" Width="50" Height="50" Margin="10,5"/>
-
-            <!-- Название системы -->
             <TextBlock Grid.Column="1" Text="Система авторизации" VerticalAlignment="Center" 
                        HorizontalAlignment="Center" FontSize="18" FontWeight="Bold" Foreground="White"/>
-
-            <!-- Кнопка Назад -->
+            <!-- кнопка назад -->
             <Button Grid.Column="2" Name="btnBack" Content="Назад" Width="80" Height="30" 
                     Margin="10,5" Click="btnBack_Click" Visibility="Hidden"/>
         </Grid>
 
-        <!-- Фрейм для отображения страниц -->
+        <!-- фрейм для отображения страниц -->
         <Frame Grid.Row="1" Name="MainFrame" NavigationUIVisibility="Hidden" NavigationStopped="MainFrame_NavigationStopped"/>
     </Grid>
 </Window>
