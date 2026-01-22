@@ -19,12 +19,13 @@
             <TextBox x:Name="txtLogin"/>
             <TextBlock Text="Пароль:"/>
             <PasswordBox x:Name="pswbPassword"/>
-            <TextBlock Visibility="Hidden" x:Name="txtBlockCaptcha" Text="Капча:"/>
-            <TextBox Visibility="Hidden" x:Name="txtboxCaptcha"/>
-            <TextBlock HorizontalAlignment="Center" Visibility="Hidden" x:Name="txtBlockTimer"/>
+            <TextBlock x:Name="txtBlockCaptcha" Text="Капча:" Visibility="Collapsed"/>
+            <TextBox x:Name="txtboxCaptcha" Visibility="Collapsed"/>
+            <TextBlock HorizontalAlignment="Center" x:Name="txtBlockTimer" Visibility="Collapsed"/>
+
             <StackPanel Orientation="Horizontal" Height="80" HorizontalAlignment="Center">
                 <Button Name="btnEnter" Content="Войти" Margin="5,15,5,5" Click="btnEnter_Click"/>
-                <Button Name="btnEnterGuests" Content="Войти как гость" Margin="5,15,5,5" Background="#ff498c" Click="btnEnterGuests_Click"/>
+                <Button Name="btnEnterGuests" Content="Войти как гость" Margin="5,15,5,5" Background="#ff498c" Click="btnEnterGuest_Click"/>
             </StackPanel>
         </StackPanel>
     </Grid>
