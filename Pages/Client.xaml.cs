@@ -8,11 +8,11 @@ namespace leonteva_OknoAvt.Pages
         private User currentUser;
         private string userRole;
 
-        public Client(User user, string role)
+        public Client(User user)
         {
             InitializeComponent();
             currentUser = user;
-            userRole = role;
+            userRole = user.role;
         }
     }
 }

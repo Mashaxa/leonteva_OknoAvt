@@ -1,48 +1,36 @@
 ﻿using leonteva_OknoAvt.Services;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
+using System.Windows.Threading;
 
 namespace leonteva_OknoAvt.Pages
 {
     public partial class Autho : Page
     {
         private int click;
+        private int failedAttempts = 0;
+        private DispatcherTimer timer = new DispatcherTimer();
+        private int blockTime = 10;
 
         public Autho()
         {
             InitializeComponent();
             click = 0;
-            HideCaptcha(); // скрыть капчу при загрузке
+            timer.Interval = TimeSpan.FromSeconds(1);
+            timer.Tick += Timer_Tick;
         }
 
         private void btnEnterGuest_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new Client(null, "Гость"));
+            NavigationService.Navigate(new Pages.guestPage());
         }
 
-        private void GenerateCaptcha()
-        {
-            txtBlockCaptcha.Visibility = Visibility.Visible;
-            txtboxCaptcha.Visibility = Visibility.Visible;
-            txtBlockCaptcha.Text = CaptchaGenerator.GenerateCaptchaText(6);
-            txtBlockCaptcha.TextDecorations = TextDecorations.Strikethrough;
-        }
-
-        private void HideCaptcha()
-        {
-            txtBlockCaptcha.Visibility = Visibility.Collapsed;
-            txtboxCaptcha.Visibility = Visibility.Collapsed;
-        }
-
-        private void ClearFields()
-        {
-            txtLogin.Clear();
-            pswbPassword.Clear();
-            txtboxCaptcha.Clear();
-        }
         private void btnEnter_Click(object sender, RoutedEventArgs e)
         {
+            if (!btnEnter.IsEnabled) return;//если заблочено
+
             click++;
             string login = txtLogin.Text.Trim();
             string password = pswbPassword.Password.Trim();
@@ -54,55 +42,85 @@ namespace leonteva_OknoAvt.Pages
             {
                 if (user != null && isPasswordCorrect)
                 {
-                    MessageBox.Show($"Вы вошли как: {user.role}");
-                    LoadPage(user.role, user);
+                    SuccessLogin(user);
                 }
                 else
                 {
-                    MessageBox.Show("Неверный логин или пароль!");
-                    pswbPassword.Clear();
-                    GenerateCaptcha();
+                    FailedLogin();
                 }
             }
             else if (click > 1)
             {
                 if (user != null && isPasswordCorrect && txtboxCaptcha.Text == txtBlockCaptcha.Text)
                 {
-                    MessageBox.Show($"Вы вошли как: {user.role}");
-                    LoadPage(user.role, user);
+                    SuccessLogin(user);
                 }
                 else
                 {
-                    MessageBox.Show("Проверьте данные и капчу!");
-                    ClearFields();
-                    GenerateCaptcha();
+                    FailedLogin();
                 }
             }
         }
-        private void LoadPage(string role, User user)
-        {
-            click = 0;
-            ClearFields();
-            HideCaptcha();
 
-            switch (role.ToLower())
+        private void SuccessLogin(User user)
+        {
+            MessageBox.Show($"Вы вошли как: {user.role}");
+            failedAttempts = 0;
+            click = 0;
+            NavigationService.Navigate(new Client(user));
+        }
+
+        private void FailedLogin()
+        {
+            failedAttempts++;
+            MessageBox.Show("Неверные данные!");
+
+            if (failedAttempts >= 3)
             {
-                case "клиент":
-                case "client":
-                    NavigationService.Navigate(new Client(user, role));
-                    break;
-                case "администратор":
-                case "admin":
-                    MessageBox.Show("Администраторская панель в разработке");
-                    break;
-                case "менеджер":
-                case "manager":
-                    MessageBox.Show("Панель менеджера в разработке");
-                    break;
-                default:
-                    MessageBox.Show($"Роль '{role}' не поддерживается");
-                    break;
+                BlockEverything();
             }
+            else
+            {
+                ShowCaptcha();
+            }
+        }
+
+        private void BlockEverything()
+        {
+            txtLogin.IsEnabled = false;//блокнуть
+            pswbPassword.IsEnabled = false;
+            btnEnter.IsEnabled = false;
+            btnEnterGuest.IsEnabled = false;
+            txtTimer.Visibility = Visibility.Visible;//видимость тайм
+            txtTimer.Text = blockTime.ToString();
+            txtTimer.Foreground = System.Windows.Media.Brushes.Red;
+
+            timer.Start();
+        }
+
+        private void Timer_Tick(object sender, EventArgs e)
+        {
+            blockTime--;
+            txtTimer.Text = blockTime.ToString();
+
+            if (blockTime <= 0)
+            {
+                timer.Stop(); //разблок
+                txtTimer.Visibility = Visibility.Collapsed;
+                txtLogin.IsEnabled = true;
+                pswbPassword.IsEnabled = true;
+                btnEnter.IsEnabled = true;
+                btnEnterGuest.IsEnabled = true;
+                failedAttempts = 0;//сброс
+                blockTime = 10;
+            }
+        }
+
+        private void ShowCaptcha()
+        {
+            txtBlockCaptcha.Visibility = Visibility.Visible;
+            txtboxCaptcha.Visibility = Visibility.Visible;
+            txtBlockCaptcha.Text = CaptchaGenerator.GenerateCaptchaText(6);
         }
     }
 }

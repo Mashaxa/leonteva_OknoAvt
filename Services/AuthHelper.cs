@@ -71,17 +71,17 @@ namespace leonteva_OknoAvt.Services
                 return BitConverter.ToString(bytes).Replace("-", "").ToLower();
             }
         }
-        public static bool TestConnection()
-        {
-            try
-            {
-                using (var connection = new SqlConnection(ConnectionString))
-                {
-                    connection.Open();
-                    return true;
-                }
-            }
-            catch { return false; }
-        }
+        //public static bool TestConnection()
+        //{
+        //    try
+        //    {
+        //        using (var connection = new SqlConnection(ConnectionString))
+        //        {
+        //            connection.Open();
+        //            return true;
+        //        }
+        //    }
+        //    catch { return false; }
+        //}
     }
 }
